@@ -2,110 +2,128 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>You vs My Feelings</title>
+<title>Make a choice</title>
+
 <style>
   body {
+    margin: 0;
     font-family: Arial, sans-serif;
     background: #0f172a;
     color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
     text-align: center;
-    padding: 50px;
   }
+
+  #container {
+    max-width: 500px;
+  }
+
+  h1 {
+    font-weight: normal;
+  }
+
   button {
-    padding: 12px 20px;
     margin: 10px;
+    padding: 10px 18px;
     border: none;
     border-radius: 8px;
     cursor: pointer;
     background: #22c55e;
     color: black;
-    font-size: 16px;
+    font-size: 15px;
   }
-  #gameBox {
-    margin-top: 40px;
-    font-size: 20px;
+
+  #text {
+    margin-bottom: 20px;
+    font-size: 18px;
+    opacity: 0.9;
   }
 </style>
 </head>
+
 <body>
 
-<h1>You vs My Feelings</h1>
-<p>Let’s see if you can win 😌</p>
-
-<div id="gameBox">
-  <p id="text">Question 1: Who’s my favorite person?</p>
-  <button onclick="next(1)">Me</button>
-  <button onclick="next(1)">Also me</button>
-  <button onclick="next(1)">Still me</button>
+<div id="container">
+  <div id="text">pick something.</div>
+  <div id="buttons"></div>
 </div>
 
 <script>
-let step = 1;
+let step = 0;
+let choices = [];
 
-function next(choice) {
+const text = document.getElementById("text");
+const buttonsDiv = document.getElementById("buttons");
+
+function setOptions(question, options) {
+  text.innerText = question;
+  buttonsDiv.innerHTML = "";
+
+  options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.innerText = opt;
+    btn.onclick = () => nextStep(opt);
+    buttonsDiv.appendChild(btn);
+  });
+}
+
+function nextStep(choice) {
+  choices.push(choice);
   step++;
 
-  if (step === 2) {
-    document.getElementById("text").innerText =
-      "Okay smart. Next question: How important are you to me?";
-    updateButtons([
-      "Kinda important",
-      "Very important",
-      "Suspiciously important"
-    ]);
+  if (step === 1) {
+    setOptions(
+      "what do you usually choose?",
+      ["stay", "leave", "depends"]
+    );
+  }
+
+  else if (step === 2) {
+    setOptions(
+      "and when something matters?",
+      ["ignore it", "overthink it", "hold onto it"]
+    );
   }
 
   else if (step === 3) {
-    document.getElementById("text").innerText =
-      "Wrong. It's actually worse than that.";
-    updateButtons([
-      "Oh?",
-      "Explain.",
-      "That sounds dangerous"
-    ]);
+    setOptions(
+      "be honest.",
+      ["you care a lot", "you act like you don’t", "somewhere in between"]
+    );
   }
 
   else if (step === 4) {
-    document.getElementById("text").innerText =
-      "You’re basically my favorite human and it’s not even close.";
-    updateButtons([
-      "Continue",
-      "Continue",
-      "Continue"
-    ]);
-  }
+    // subtle convergence
+    text.innerText = "interesting...";
+    buttonsDiv.innerHTML = "";
 
-  else if (step === 5) {
-    document.getElementById("text").innerText =
-      "Final level: Can you escape my feelings?";
-    updateButtons([
-      "Yes",
-      "No",
-      "Try anyway"
-    ]);
-  }
+    setTimeout(() => {
+      text.innerText = "no matter what you picked…";
+    }, 1200);
 
-  else if (step === 6) {
-    document.getElementById("text").innerText =
-      "Nope. You’re stuck here. With me. ❤️";
-    updateButtons([
-      "Replay",
-      "Replay",
-      "Replay"
-    ]);
-  }
+    setTimeout(() => {
+      text.innerText = "it all kind of points to the same thing.";
+    }, 2600);
 
-  else {
-    location.reload();
+    setTimeout(() => {
+      text.innerText = "you matter more than you think.";
+    }, 4200);
+
+    setTimeout(() => {
+      text.innerText = "and somehow…";
+    }, 5800);
+
+    setTimeout(() => {
+      text.innerText = "everything leads back to you 😌";
+    }, 7400);
   }
 }
 
-function updateButtons(labels) {
-  const buttons = document.querySelectorAll("button");
-  buttons.forEach((btn, i) => {
-    btn.innerText = labels[i];
-  });
-}
+// start
+setOptions("choose one.", ["this", "that", "something else"]);
 </script>
 
 </body>
