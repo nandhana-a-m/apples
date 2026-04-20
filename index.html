@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>You vs My Feelings</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+    text-align: center;
+    padding: 50px;
+  }
+  button {
+    padding: 12px 20px;
+    margin: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #22c55e;
+    color: black;
+    font-size: 16px;
+  }
+  #gameBox {
+    margin-top: 40px;
+    font-size: 20px;
+  }
+</style>
+</head>
+<body>
+
+<h1>You vs My Feelings</h1>
+<p>Let’s see if you can win 😌</p>
+
+<div id="gameBox">
+  <p id="text">Question 1: Who’s my favorite person?</p>
+  <button onclick="next(1)">Me</button>
+  <button onclick="next(1)">Also me</button>
+  <button onclick="next(1)">Still me</button>
+</div>
+
+<script>
+let step = 1;
+
+function next(choice) {
+  step++;
+
+  if (step === 2) {
+    document.getElementById("text").innerText =
+      "Okay smart. Next question: How important are you to me?";
+    updateButtons([
+      "Kinda important",
+      "Very important",
+      "Suspiciously important"
+    ]);
+  }
+
+  else if (step === 3) {
+    document.getElementById("text").innerText =
+      "Wrong. It's actually worse than that.";
+    updateButtons([
+      "Oh?",
+      "Explain.",
+      "That sounds dangerous"
+    ]);
+  }
+
+  else if (step === 4) {
+    document.getElementById("text").innerText =
+      "You’re basically my favorite human and it’s not even close.";
+    updateButtons([
+      "Continue",
+      "Continue",
+      "Continue"
+    ]);
+  }
+
+  else if (step === 5) {
+    document.getElementById("text").innerText =
+      "Final level: Can you escape my feelings?";
+    updateButtons([
+      "Yes",
+      "No",
+      "Try anyway"
+    ]);
+  }
+
+  else if (step === 6) {
+    document.getElementById("text").innerText =
+      "Nope. You’re stuck here. With me. ❤️";
+    updateButtons([
+      "Replay",
+      "Replay",
+      "Replay"
+    ]);
+  }
+
+  else {
+    location.reload();
+  }
+}
+
+function updateButtons(labels) {
+  const buttons = document.querySelectorAll("button");
+  buttons.forEach((btn, i) => {
+    btn.innerText = labels[i];
+  });
+}
+</script>
+
+</body>
+</html>
