@@ -2,44 +2,85 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Make a choice</title>
+<title>Just answer honestly</title>
 
 <style>
   body {
     margin: 0;
-    font-family: Arial, sans-serif;
-    background: #0f172a;
-    color: white;
+    font-family: 'Segoe UI', sans-serif;
+    background: url("bg.jpg") no-repeat center center/cover; /* wallpaper */
     display: flex;
     justify-content: center;
     align-items: center;
     height: 100vh;
     text-align: center;
+    position: relative;
+    color: #e2e8f0;
+  }
+
+  /* dark overlay on wallpaper */
+  body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 0;
   }
 
   #container {
-    max-width: 500px;
-  }
+    position: relative;
+    z-index: 1;
 
-  h1 {
-    font-weight: normal;
-  }
+    max-width: 650px;
+    padding: 30px;
+    border-radius: 20px;
 
-  button {
-    margin: 10px;
-    padding: 10px 18px;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    background: #22c55e;
-    color: black;
-    font-size: 15px;
+    background: rgba(15, 23, 42, 0.9); /* dark card */
+    backdrop-filter: blur(10px);
+
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.08);
   }
 
   #text {
-    margin-bottom: 20px;
-    font-size: 18px;
-    opacity: 0.9;
+    font-size: 19px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+    white-space: pre-line;
+    transition: opacity 0.3s ease;
+  }
+
+  img {
+    width: 260px;
+    border-radius: 14px;
+    margin: 0 auto 20px auto;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+
+  img:hover {
+    transform: scale(1.03);
+  }
+
+  button {
+    margin: 8px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    background: #38bdf8;
+    color: #0f172a;
+    transition: all 0.2s ease;
+  }
+
+  button:hover {
+    background: #0ea5e9;
+    transform: translateY(-1px);
+  }
+
+  button:active {
+    transform: scale(0.97);
   }
 </style>
 </head>
@@ -47,20 +88,78 @@
 <body>
 
 <div id="container">
-  <div id="text">pick something.</div>
+  <img id="photo" src="" style="display:none;">
+  <div id="text"></div>
   <div id="buttons"></div>
 </div>
 
 <script>
 let step = 0;
 let choices = [];
+let messageIndex = 0;
 
 const text = document.getElementById("text");
 const buttonsDiv = document.getElementById("buttons");
+const photo = document.getElementById("photo");
+
+// hide image if broken
+photo.onerror = () => {
+  photo.style.display = "none";
+};
+
+const messages = [
+  { text: "the questionnaire was completely useless i'm gonna yap as usual." },
+
+  { text: "you know that i’ve always liked you… almost since the beginning.\n\nand the night you came down to my house to get a “chocolate” and i was a little tipsy…\nthat was when i properly started falling for you." },
+
+  { text: "or as i’d like to call it -\n\n“the night you flirted with me for 20 seconds and i became obsessed with you forever.”" },
+
+  { text: "okay enough flashback 😭\n\neverything was pretty much perfect back then…" },
+
+  { text: "and now… i’m really sorry that i’m rude and insensitive sometimes.\n(sometimes dhana? :’))" },
+
+  { text: "i’m trying to change myself for the better. really.\n\nbut there are things you need to change too, okay?\nwe both need to." },
+
+  { text: "and please don’t feel lonely. ever.\nbecause i’m always going to be there for you.\n\ni might mindfuck you sometimes 😭\nbut you can always rely on me.\n\ni’ll support you no matter what." },
+
+  { text: "and i loooove the crazy shit you do.\nwho else is going to play a harmonica while i drive?\nor scream “cuckoo” in front of my house 😭\n\n(next time… maybe not in front of my house though)" },
+
+  { text: "i love that about you.\nevery single thing about you." },
+
+  { text: "yeah, sometimes things get messy.\nand i’m really sorry about that.\n\nbut please don’t ever think you can’t be yourself with me.\nthat would actually break me." },
+
+  { text: "and i swear i didn’t mean what i said that day.\ni wasn’t thinking at all.\n\ni’ll do better. i promise.\n\ni love you, unconditionally, fool.\nyou mean the world to me." },
+
+  { text: "i got really scared that day…\ni thought you lost feelings for me.\n\ni couldn’t sleep.\n\nbecause honestly…\nyou’re the first person i’ve ever imagined a real future with.\n\nand i was scared i ruined that." },
+
+  { text: "but enough sad talk… let’s go down memory lane again 🙂" },
+
+  { text: "let's start off with my face like one dhrishti bommai.", img: "1.jpeg" },
+  { text: "this is one of my favorite pictures of you and i loved getting ice cream late at night", img: "2.jpeg" },
+  { text: "another favorite picture", img: "3.jpeg" },
+  { text: "you look like a creepy uncle in the thiruttu hoodie", img: "4.jpeg" },
+  { text: "very unsafe but we've done a lot of unsafe shit (heheheh)", img: "5.jpeg" },
+  { text: "rare occasions where you are an absolute pookie", img: "6.jpeg" },
+  { text: "another VERY RARE occasion where you mogged me", img: "7.jpeg" },
+  { text: "you are really sexy and yes i am using you for your hot ass body", img: "75.jpeg" },
+  { text: "balancing the gaaju with some spirituality.", img: "9.jpeg" },
+  { text: "this day was sooooo good,\n and that's exactly why we should go out more", img: "10.jpeg" },
+  { text: "you and the love of your life + me", img: "11.jpeg" },
+  { text: "<3", img: "45.jpeg" },
+  { text: "you exotic sexy fucker, i'll oil you up like a brazilian and fuck you", img: "13.jpeg" },
+  { text: "we should go to the beach more", img: "14.jpeg" },
+  { text: "sitting on your lap turns me on, i could stay there forever", img: "16.jpeg" },
+  { text: "WE LOOK NICE", img: "17.jpeg" },
+  { text: "this is the ONLY sleeveless i approve of.", img: "18.jpeg" },
+  { text: "the end.", img: "195.jpeg" },
+
+  { text: "kidding, not the end.\ni love you, and every little thing about you.\nyou are a very thoughtful and mature person.\nand you make me extreeeeemely happy\ni'm sorry but you're stuck with me forver\nyou should've made wiser choices before choosing me.\n THE END." }
+];
 
 function setOptions(question, options) {
   text.innerText = question;
   buttonsDiv.innerHTML = "";
+  photo.style.display = "none";
 
   options.forEach(opt => {
     const btn = document.createElement("button");
@@ -70,60 +169,74 @@ function setOptions(question, options) {
   });
 }
 
+function showNextMessage() {
+  if (messageIndex < messages.length) {
+    text.innerText = messages[messageIndex].text;
+
+    if (messages[messageIndex].img) {
+      photo.src = messages[messageIndex].img;
+      photo.style.display = "block";
+    } else {
+      photo.style.display = "none";
+    }
+
+    messageIndex++;
+
+    buttonsDiv.innerHTML = "";
+
+    // back button
+    if (messageIndex > 1) {
+      const backBtn = document.createElement("button");
+      backBtn.innerText = "back";
+      backBtn.onclick = goBack;
+      buttonsDiv.appendChild(backBtn);
+    }
+
+    // next button
+    if (messageIndex < messages.length) {
+      const nextBtn = document.createElement("button");
+      nextBtn.innerText = "next";
+      nextBtn.onclick = showNextMessage;
+      buttonsDiv.appendChild(nextBtn); // ✅ THIS WAS MISSING
+    }
+  }
+}
+
+function goBack() {
+  if (messageIndex > 1) {
+    messageIndex -= 2;
+    showNextMessage();
+  }
+}
+
 function nextStep(choice) {
   choices.push(choice);
   step++;
 
   if (step === 1) {
-    setOptions(
-      "what do you usually choose?",
-      ["stay", "leave", "depends"]
-    );
+    setOptions("i'm rude sometimes, aren't i?", ["yeah", "sometimes", "not really"]);
   }
 
   else if (step === 2) {
-    setOptions(
-      "and when something matters?",
-      ["ignore it", "overthink it", "hold onto it"]
-    );
+    setOptions("and it seems like i don’t care?", ["yeah", "sometimes", "i don’t think so"]);
   }
 
   else if (step === 3) {
-    setOptions(
-      "be honest.",
-      ["you care a lot", "you act like you don’t", "somewhere in between"]
-    );
+    setOptions("when I don’t say much… you assume things?", ["yes", "a little", "maybe"]);
   }
 
   else if (step === 4) {
-    // subtle convergence
-    text.innerText = "interesting...";
-    buttonsDiv.innerHTML = "";
+    setOptions("be honest.", ["you feel I don’t love you enough", "you overthink it", "you’re unsure"]);
+  }
 
-    setTimeout(() => {
-      text.innerText = "no matter what you picked…";
-    }, 1200);
-
-    setTimeout(() => {
-      text.innerText = "it all kind of points to the same thing.";
-    }, 2600);
-
-    setTimeout(() => {
-      text.innerText = "you matter more than you think.";
-    }, 4200);
-
-    setTimeout(() => {
-      text.innerText = "and somehow…";
-    }, 5800);
-
-    setTimeout(() => {
-      text.innerText = "everything leads back to you 😌";
-    }, 7400);
+  else if (step === 5) {
+    messageIndex = 0;
+    showNextMessage();
   }
 }
 
 // start
-setOptions("choose one.", ["this", "that", "something else"]);
+setOptions("answer honestly 🔫", ["okay", "fine", "what is this"]);
 </script>
 
 </body>
